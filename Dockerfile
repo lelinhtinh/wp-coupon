@@ -1,4 +1,4 @@
-FROM wordpress:latest
+FROM wordpress:7.1.5-apache
 
 WORKDIR /var/www/html
 VOLUME /var/www/html
