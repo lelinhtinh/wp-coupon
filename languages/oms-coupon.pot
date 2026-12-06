@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: OMS Coupon 1.0.0\n"
+"Project-Id-Version: OMS Coupon 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-coupon\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -161,4 +161,79 @@ msgstr ""
 
 #: public/partials/coupon-public-table.php:73
 msgid "User Name"
+msgstr ""
+
+msgid "Saving…"
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+msgid "Coupon saved to your list."
+msgstr ""
+
+msgid "Could not save the coupon. Please try again."
+msgstr ""
+
+msgid "Expired"
+msgstr ""
+
+msgid "Unavailable"
+msgstr ""
+
+msgid "Save coupon"
+msgstr ""
+
+msgid "Available from"
+msgstr ""
+
+msgid "Expires"
+msgstr ""
+
+msgid "Log in to save"
+msgstr ""
+
+msgid "This coupon is no longer available."
+msgstr ""
+
+msgid "You have already saved this coupon."
+msgstr ""
+
+msgid "Copied to clipboard."
+msgstr ""
+
+msgid "Select and copy the text below."
+msgstr ""
+
+msgid "Creating…"
+msgstr ""
+
+msgid "Could not create the coupon. Please try again."
+msgstr ""
+
+msgid "Enter a valid coupon code and usage limit."
+msgstr ""
+
+msgid "Enter valid activation and expiration dates."
+msgstr ""
+
+msgid "Coupon created. Copy its shortcode from the list below."
+msgstr ""
+
+msgid "Discount type"
+msgstr ""
+
+msgid "Dates are optional and use the site’s time zone."
+msgstr ""
+
+msgid "Coupons"
+msgstr ""
+
+msgid "Saved coupons"
+msgstr ""
+
+msgid "Copy shortcode"
+msgstr ""
+
+msgid "Copy code"
 msgstr ""

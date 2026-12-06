@@ -4,7 +4,7 @@ Donate link: https://github.com/lelinhtinh
 Tags: affiliate, coupon, coupons, deal, deals
 Requires at least: 4.4
 Tested up to: 7.1
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -37,6 +37,11 @@ Ha ha... maybe.
 4. Coupon list in admin view.
 
 == Changelog ==
+
+= 1.1.0 =
+* Improve coupon cards, the coupon manager and saved coupon lists for light and dark themes.
+* Add keyboard-friendly copying and clear feedback when creating or saving a coupon.
+* Verify compatibility with WordPress 7.1 and use the readme as the source of compatibility metadata.
 
 = 1.0.2 =
 * Fix wrong page parameter.

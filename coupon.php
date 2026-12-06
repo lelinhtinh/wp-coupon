@@ -16,11 +16,10 @@
  * Plugin Name:       OMS Coupon
  * Plugin URI:        https://github.com/lelinhtinh/wp-coupon
  * Description:       WordPress Coupon plugin to promote affiliate coupon and deals on your WordPress site.
- * Version:           1.0.2
+ * Version:           1.1.0
  * Author:            lelinhtinh
  * Requires at least: 4.4
  * Requires PHP:      7.0
- * Tested up to:      7.1
  * Author URI:        https://github.com/lelinhtinh
  * License:           GPL-2.0+
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.txt
@@ -38,7 +37,7 @@ if (!defined('WPINC')) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define('COUPON_VERSION', '1.0.2');
+define('COUPON_VERSION', '1.1.0');
 
 /**
  * Define the Plugin basename

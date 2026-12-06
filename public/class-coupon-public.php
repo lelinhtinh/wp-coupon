@@ -82,16 +82,20 @@ class Coupon_Public
 	 */
 	public function enqueue_scripts()
 	{
-		wp_enqueue_script('goodtimer', plugin_dir_url(__FILE__) . 'js/goodtimer-3.4.0.js', [], '3.4.0', true);
-		wp_enqueue_script($this->plugin_name, plugin_dir_url(__FILE__) . 'js/coupon-public.js', ['jquery', 'goodtimer'], $this->version, true);
+		wp_enqueue_script($this->plugin_name, plugin_dir_url(__FILE__) . 'js/coupon-public.js', ['jquery'], $this->version, true);
 
-		$title_nonce = wp_create_nonce($this->plugin_prefix . $this->plugin_name . '_save_nonce');
 		wp_localize_script(
 			$this->plugin_name,
 			$this->plugin_prefix . $this->plugin_name . '_user_ajax',
 			[
 				'ajax_url' => admin_url('admin-ajax.php'),
-				'nonce'    => $title_nonce,
+				'nonce' => wp_create_nonce($this->plugin_prefix . $this->plugin_name . '_save_nonce'),
+				'saving' => __('Saving…', 'oms-coupon'),
+				'saved' => __('Saved', 'oms-coupon'),
+				'saved_message' => __('Coupon saved to your list.', 'oms-coupon'),
+				'error' => __('Could not save the coupon. Please try again.', 'oms-coupon'),
+				'expired' => __('Expired', 'oms-coupon'),
+				'unavailable' => __('Unavailable', 'oms-coupon'),
 			]
 		);
 	}
@@ -150,67 +154,85 @@ class Coupon_Public
 			$coupon_id,
 		), OBJECT);
 
-		if (is_null($findOne)) {
-			return '<script>console.warn("%c Coupon not found: ' . esc_attr($coupon_id) . '", "color:#ff5722")</script>';
+		if (!$findOne) {
+			return '';
 		}
 
-		$outData = [
-			'code' => $findOne->code,
-			'type' => $findOne->type,
-			'value' => $findOne->value,
-			'limit' => intval($findOne->limit),
-			'number_of_uses' => intval($findOne->number_of_uses),
-			'activated_at' => is_null($findOne->activated_at) ? '' : tz_strtodate($findOne->activated_at, true) - tz_strtodate('now', true),
-			'expired_at' => is_null($findOne->expired_at) ? '' : tz_strtodate($findOne->expired_at, true) - tz_strtodate('now', true),
-		];
+		$now = time();
+		$start = $findOne->activated_at ? (int) tz_strtodate($findOne->activated_at, true) : 0;
+		$end = $findOne->expired_at ? (int) tz_strtodate($findOne->expired_at, true) : 0;
+		$remaining = max(0, (int) $findOne->limit - (int) $findOne->number_of_uses);
+		$saved = in_array((string) $user_id, explode(',', (string) $findOne->used_by_id), true);
+		$expired = $end && $end <= $now;
+		$upcoming = $start > $now;
+		$unavailable = $expired || !$remaining;
+		$discount = get_discount_string((array) $findOne);
 
-		$remaining = $outData['limit'] - $outData['number_of_uses'];
-		$used_by_id = explode(',', $findOne->used_by_id ?? '');
-		$is_disable = (!is_null($findOne->expired_at) && tz_strtodate($findOne->expired_at, true) < tz_strtodate('now', true))
-			|| $findOne->limit === $findOne->number_of_uses
-			|| (is_user_logged_in() && in_array($user_id, $used_by_id));
-		$save_button = is_user_logged_in()
-			? '<button class="oms-coupon-save-btn oms-coupon-user" data-id="' . $coupon_id . '"' . ($is_disable ? ' disabled' : '') . '>Save</button>'
-			: '<a class="oms-coupon-save-btn oms-coupon-nopriv" href="' . wp_login_url(get_permalink()) . '">Save</a>';
+		$action = __('Save coupon', 'oms-coupon');
+		if ($saved) {
+			$action = __('Saved', 'oms-coupon');
+		} elseif ($expired) {
+			$action = __('Expired', 'oms-coupon');
+		} elseif (!$remaining) {
+			$action = __('Unavailable', 'oms-coupon');
+		}
 
-		return sprintf(
-			"
-			<div class=\"oms-coupon-wrapper%8\$s\" data-id=\"%1\$d\" data-activation-time=\"%3\$d\" data-expiration-time=\"%4\$d\">
-				<div class=\"oms-coupon-content\">
-				<div class=\"oms-coupon-code\">%2\$s</div>
-					<div class=\"oms-coupon-discount\">%5\$s <strong>%6\$s</strong></div>
-					<div class=\"oms-coupon-remaining\">%10\$s: <strong>%7\$d</strong></div>
-				</div>
-				<div class=\"oms-coupon-save\">
-					%9\$s
-					<span class=\"oms-coupon-expire\"></span>
-				</div>
-				<div class=\"oms-coupon-timer\"></div>
+		ob_start();
+		?>
+		<div class="oms-coupon-wrapper<?php echo $unavailable ? ' oms-coupon-disable' : ''; ?>"
+			data-id="<?php echo esc_attr($coupon_id); ?>"
+			data-remaining="<?php echo esc_attr($remaining); ?>"
+			data-saved="<?php echo $saved ? '1' : '0'; ?>"
+			data-activation-time="<?php echo esc_attr($start); ?>"
+			data-expiration-time="<?php echo esc_attr($end); ?>">
+			<div class="oms-coupon-content">
+				<code class="oms-coupon-code"><?php echo esc_html($findOne->code); ?></code>
+				<?php if ($discount !== '') : ?>
+					<span class="oms-coupon-discount"><?php esc_html_e('Discount', 'oms-coupon'); ?> <strong><?php echo esc_html($discount); ?></strong></span>
+				<?php endif; ?>
 			</div>
-			",
-			$coupon_id,
-			$outData['code'],
-			$outData['activated_at'],
-			$outData['expired_at'],
-			esc_html__('Discount', 'oms-coupon'),
-			get_discount_string($outData),
-			$remaining,
-			$is_disable ? ' oms-coupon-disable' : '',
-			$save_button,
-			esc_html__('Remaining uses', 'oms-coupon'),
-		);
+			<div class="oms-coupon-save">
+				<div>
+					<span class="oms-coupon-remaining"><?php esc_html_e('Remaining uses', 'oms-coupon'); ?>: <strong><?php echo esc_html(number_format_i18n($remaining)); ?></strong></span>
+					<?php if ($upcoming && !$unavailable) : ?>
+						<span class="oms-coupon-timer"><?php esc_html_e('Available from', 'oms-coupon'); ?> <time datetime="<?php echo esc_attr(gmdate('c', $start)); ?>"><?php echo esc_html(date_i18n(get_option('date_format') . ' ' . get_option('time_format'), strtotime($findOne->activated_at . ' UTC'))); ?></time> <span class="oms-coupon-countdown"></span></span>
+					<?php endif; ?>
+					<?php if ($end && !$expired) : ?>
+						<span class="oms-coupon-expire"><?php esc_html_e('Expires', 'oms-coupon'); ?> <time datetime="<?php echo esc_attr(gmdate('c', $end)); ?>"><?php echo esc_html(date_i18n(get_option('date_format') . ' ' . get_option('time_format'), strtotime($findOne->expired_at . ' UTC'))); ?></time> <span class="oms-coupon-countdown"></span></span>
+					<?php endif; ?>
+				</div>
+				<?php if (!is_user_logged_in() && !$unavailable) : ?>
+					<a class="oms-coupon-save-btn oms-coupon-nopriv" href="<?php echo esc_url(wp_login_url(get_permalink())); ?>"<?php echo $upcoming ? ' hidden' : ''; ?>><?php esc_html_e('Log in to save', 'oms-coupon'); ?></a>
+				<?php else : ?>
+					<button type="button" class="oms-coupon-save-btn oms-coupon-user" <?php disabled($saved || $upcoming || $unavailable); ?>><?php echo esc_html($action); ?></button>
+				<?php endif; ?>
+				<?php if (!is_user_logged_in() && !$unavailable) : ?>
+					<span class="oms-coupon-guest-status" hidden></span>
+				<?php endif; ?>
+				<span class="oms-coupon-feedback" role="status" aria-atomic="true"></span>
+			</div>
+		</div>
+		<?php
+		return ob_get_clean();
 	}
 
 	public function options_user()
 	{
-		add_submenu_page(
-			plugin_dir_path(dirname(__FILE__)) . 'admin/partials/coupon-admin-display.php',
-			esc_html__('OMS Coupon List', 'oms-coupon'),
-			esc_html__('Coupon List', 'oms-coupon'),
-			'read',
-			plugin_dir_path(__FILE__) . 'partials/coupon-public-display.php',
-			null,
-		);
+		$slug = plugin_dir_path(__FILE__) . 'partials/coupon-public-display.php';
+		$title = __('OMS Coupon List', 'oms-coupon');
+		$menu = __('Coupon List', 'oms-coupon');
+
+		if (current_user_can('manage_options')) {
+			add_submenu_page(
+				plugin_dir_path(dirname(__FILE__)) . 'admin/partials/coupon-admin-display.php',
+				$title,
+				$menu,
+				'read',
+				$slug
+			);
+		} else {
+			add_menu_page($title, $menu, 'read', $slug, '', 'dashicons-tickets-alt');
+		}
 	}
 
 	public function save_coupon()
@@ -238,7 +260,7 @@ class Coupon_Public
 			LEFT JOIN {$wpdb->prefix}oms_coupons_user AS cu ON cu.oms_coupon_id = c.ID
 			WHERE
 				c.ID = %1\$d AND c.active = 1
-				AND ( ( c.activated_at IS NOT NULL AND c.activated_at < '%2\$s' ) OR c.activated_at IS NULL )
+				AND ( ( c.activated_at IS NOT NULL AND c.activated_at <= '%2\$s' ) OR c.activated_at IS NULL )
 				AND ( ( c.expired_at IS NOT NULL AND c.expired_at > '%2\$s' ) OR c.expired_at IS NULL )
 			GROUP BY c.ID, c.limit
 			HAVING c.limit > number_of_uses",
@@ -249,7 +271,7 @@ class Coupon_Public
 		if (is_null($findOne)) {
 			wp_send_json([
 				'status' => 'error',
-				'message' => esc_html__('Coupon not avaliable', 'oms-coupon'),
+				'message' => __('This coupon is no longer available.', 'oms-coupon'),
 			]);
 		}
 
@@ -257,11 +279,11 @@ class Coupon_Public
 		if (in_array($user_id, $used_by_id)) {
 			wp_send_json([
 				'status' => 'error',
-				'message' => esc_html__('You got it, at ', 'oms-coupon') . $findOne->saved_at,
+				'message' => __('You have already saved this coupon.', 'oms-coupon'),
 			]);
 		}
 
-		$wpdb->insert(
+		$inserted = $wpdb->insert(
 			$wpdb->prefix . 'oms_coupons_user',
 			[
 				'user_id' => $user_id,
@@ -270,6 +292,10 @@ class Coupon_Public
 			],
 			['%d', '%d', '%s']
 		);
+
+		if ($inserted !== 1) {
+			wp_send_json(['status' => 'error'], 500);
+		}
 
 		wp_send_json([
 			'status' => 'ok',

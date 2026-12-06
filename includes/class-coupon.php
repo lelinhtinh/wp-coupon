@@ -77,13 +77,7 @@ class Coupon
 	 */
 	public function __construct()
 	{
-		if (defined('COUPON_VERSION')) {
-
-			$this->version = COUPON_VERSION;
-		} else {
-
-			$this->version = '1.0.0';
-		}
+		$this->version = COUPON_VERSION;
 
 		$this->plugin_name = 'coupon';
 		$this->plugin_prefix = 'oms_';

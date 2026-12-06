@@ -1,163 +1,216 @@
-/**
- * All of the CSS for your public-facing functionality should be
- * included in this file.
- */
-.status-success {
-  color: #00a32a !important;
+.oms-coupon-wrapper {
+  --oms-surface: #fffaf3;
+  --oms-panel: #f8eadc;
+  --oms-text: #302319;
+  --oms-muted: #624d3e;
+  --oms-border: #c7a98f;
+  --oms-accent: #932f14;
+  --oms-action: #9f351c;
+  --oms-action-hover: #7c2713;
+  --oms-action-text: #fff;
+  --oms-focus: #126274;
+  --oms-danger: #a12628;
+  --oms-success: #286443;
+  color-scheme: light;
 }
 
-.status-warning {
-  color: #dba617 !important;
+@media (prefers-color-scheme: dark) {
+  .oms-coupon-wrapper {
+    --oms-surface: #24201f;
+    --oms-panel: #322722;
+    --oms-text: #ffede0;
+    --oms-muted: #d6b9a7;
+    --oms-border: #826454;
+    --oms-accent: #ffae89;
+    --oms-action: #ffae89;
+    --oms-action-hover: #ffc8ad;
+    --oms-action-text: #341710;
+    --oms-focus: #8de2ef;
+    --oms-danger: #ffaaa9;
+    --oms-success: #a0e1b9;
+    color-scheme: dark;
+  }
 }
 
-.status-error {
-  color: #d63638 !important;
+[data-theme="dark"] .oms-coupon-wrapper,
+[data-color-scheme="dark"] .oms-coupon-wrapper,
+.is-dark-theme .oms-coupon-wrapper {
+  --oms-surface: #24201f;
+  --oms-panel: #322722;
+  --oms-text: #ffede0;
+  --oms-muted: #d6b9a7;
+  --oms-border: #826454;
+  --oms-accent: #ffae89;
+  --oms-action: #ffae89;
+  --oms-action-hover: #ffc8ad;
+  --oms-action-text: #341710;
+  --oms-focus: #8de2ef;
+  --oms-danger: #ffaaa9;
+  --oms-success: #a0e1b9;
+  color-scheme: dark;
 }
 
-.status-info {
-  color: #72aee6 !important;
+[data-theme="light"] .oms-coupon-wrapper,
+[data-color-scheme="light"] .oms-coupon-wrapper {
+  --oms-surface: #fffaf3;
+  --oms-panel: #f8eadc;
+  --oms-text: #302319;
+  --oms-muted: #624d3e;
+  --oms-border: #c7a98f;
+  --oms-accent: #932f14;
+  --oms-action: #9f351c;
+  --oms-action-hover: #7c2713;
+  --oms-action-text: #fff;
+  --oms-focus: #126274;
+  --oms-danger: #a12628;
+  --oms-success: #286443;
+  color-scheme: light;
 }
 
 .oms-coupon-wrapper {
-  box-sizing: content-box;
-  position: relative;
-  width: 280px;
-  height: 80px;
+  box-sizing: border-box;
+  max-width: 31rem;
+  min-width: 0;
+  margin: 1rem 0;
+  overflow: hidden;
+  border: 1px solid var(--oms-border);
+  border-radius: 1rem;
+  background: var(--oms-surface);
+  color: var(--oms-text);
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.45;
+  text-align: start;
+}
+
+.oms-coupon-wrapper [hidden] {
+  display: none !important;
+}
+
+.oms-coupon-content,
+.oms-coupon-save {
   display: flex;
-  flex-direction: row;
-  padding: 10px;
-  box-shadow: 2px 2px 2px 0px #b5b5b5;
-  background: #f9f9f9;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  padding: .9rem 1.1rem;
 }
 
-.oms-coupon-wrapper.oms-coupon-disable {
-  -webkit-filter: grayscale(1);
-  filter: grayscale(1);
-  opacity: 0.7;
-  cursor: not-allowed;
+.oms-coupon-content > *,
+.oms-coupon-save > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
-.oms-coupon-content {
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-  flex-wrap: nowrap;
-  align-items: flex-start;
-}
-
-.oms-coupon-code {
-  font-size: 1.5em;
-  font-weight: 700;
-  color: #ff5722;
+.oms-coupon-content .oms-coupon-code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--oms-text);
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: .04em;
   text-transform: uppercase;
-  line-height: 1;
+  overflow-wrap: anywhere;
 }
 
 .oms-coupon-discount {
-  margin-top: 0.8em;
-  font-size: 0.8em;
-  color: #ff7d14;
+  color: var(--oms-accent);
+  font-size: .875rem;
 }
 
-.oms-coupon-remaining {
-  font-size: 0.5em;
-  align-self: flex-end;
-  margin-right: 10px;
-  color: silver;
-  font-weight: 300;
-  flex-grow: 1;
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  align-items: flex-end;
-}
-
-.oms-coupon-remaining strong {
-  color: initial;
+.oms-coupon-discount strong {
+  font-size: 1.125rem;
 }
 
 .oms-coupon-save {
-  width: 50px;
-  align-items: center;
-  display: flex;
-  text-align: center;
-  justify-content: center;
-  align-content: center;
-  border-left: dashed 1px;
-  padding-left: 10px;
-  flex-direction: column;
-  flex-wrap: nowrap;
+  border-top: 1px dashed var(--oms-border);
+  background: var(--oms-panel);
 }
 
-.oms-coupon-save-btn {
-  cursor: pointer;
-  background: #ff5722 !important;
-  border: 1px solid #ff4308 !important;
-  color: #fff !important;
-  padding: 4px 6px;
-  text-decoration: none;
-  font-size: 0.8em;
+.oms-coupon-remaining,
+.oms-coupon-timer,
+.oms-coupon-expire,
+.oms-coupon-feedback {
+  display: block;
+  color: var(--oms-muted);
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+
+.oms-coupon-wrapper .oms-coupon-save-btn {
   box-sizing: border-box;
-  margin: 0;
-  line-height: 1;
-  outline: 0 none;
-  display: block;
-}
-
-.oms-coupon-save-btn:focus,
-.oms-coupon-save-btn:hover {
-  background: #c7431b !important;
-  border-color: #b82e03 !important;
-}
-
-.oms-coupon-save-btn:active {
-  background: #8a2f13 !important;
-  border-color: #6e1b01 !important;
-}
-
-.oms-coupon-save-btn:disabled {
-  cursor: not-allowed;
-  background: #353535 !important;
-  border-color: #131313 !important;
-}
-
-.oms-coupon-disable .oms-coupon-timer,
-.logged-in .oms-coupon-nopriv,
-.oms-coupon-user {
-  display: none;
-}
-
-.logged-in .oms-coupon-user {
-  display: block;
-}
-
-.oms-coupon-timer {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  background: rgb(251, 100, 63);
-  background: radial-gradient(
-    circle,
-    rgba(251, 100, 63, 1) 0%,
-    rgba(252, 149, 70, 1) 100%
-  );
-  color: #fff;
-  display: flex;
-  flex-wrap: nowrap;
-  justify-content: space-around;
+  display: inline-flex;
+  justify-content: center;
   align-items: center;
-  font-size: 2em;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: .45rem .9rem;
+  border: 1px solid transparent;
+  border-radius: .55rem;
+  background: var(--oms-action);
+  color: var(--oms-action-text);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.oms-coupon-expire {
+.oms-coupon-wrapper .oms-coupon-save-btn:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--oms-action-hover);
+  color: var(--oms-action-text);
+}
+
+.oms-coupon-wrapper .oms-coupon-save-btn:focus {
+  outline: 2px solid var(--oms-focus);
+  outline-offset: 2px;
+}
+
+.oms-coupon-wrapper .oms-coupon-save-btn:disabled,
+.oms-coupon-wrapper .oms-coupon-save-btn[aria-disabled="true"] {
+  border-color: var(--oms-border);
+  background: var(--oms-surface);
+  color: var(--oms-muted);
+  cursor: default;
+}
+
+.oms-coupon-feedback {
+  flex: 1 0 100%;
+}
+
+.oms-coupon-feedback:empty {
   position: absolute;
-  transform: translateY(25px);
-  font-size: 0.7em;
-  color: #f93939;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.oms-coupon-feedback[data-state="error"],
+.oms-coupon-disable .oms-coupon-expire {
+  color: var(--oms-danger);
+}
+
+.oms-coupon-feedback[data-state="success"] {
+  color: var(--oms-success);
+}
+
+@media (forced-colors: active) {
+  .oms-coupon-wrapper .oms-coupon-save-btn {
+    border-color: ButtonText;
+  }
+}
+
+.oms-coupon-countdown {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.oms-coupon-guest-status {
+  color: var(--oms-danger);
+  font-size: .875rem;
+  font-weight: 650;
 }

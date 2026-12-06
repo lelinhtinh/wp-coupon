@@ -1,34 +1,215 @@
-/**
- * All of the CSS for your admin-specific functionality should be
- * included in this file.
- */
-.status-success {
-  color: #00a32a;
+.oms-coupon-admin {
+  --oms-admin-surface: #fff;
+  --oms-admin-alt: #f6f7f7;
+  --oms-admin-text: #1d2327;
+  --oms-admin-muted: #50575e;
+  --oms-admin-border: #c3c4c7;
+  --oms-admin-link: #135e96;
+  --oms-admin-good: #146735;
+  --oms-admin-warn: #805300;
+  --oms-admin-error: #a1262b;
+  max-width: 90rem;
+  color-scheme: light;
 }
 
-.status-warning {
-  color: #dba617;
+@media (prefers-color-scheme: dark) {
+  .oms-coupon-admin {
+    --oms-admin-surface: #202429;
+    --oms-admin-alt: #292f36;
+    --oms-admin-text: #f1f4f7;
+    --oms-admin-muted: #bfc9d2;
+    --oms-admin-border: #616e7b;
+    --oms-admin-link: #9bd2ff;
+    --oms-admin-good: #99e1b0;
+    --oms-admin-warn: #f5cf85;
+    --oms-admin-error: #ffa8aa;
+    color-scheme: dark;
+  }
 }
 
-.status-error {
-  color: #d63638;
+.admin-color-midnight .oms-coupon-admin,
+[data-theme="dark"] .oms-coupon-admin {
+  --oms-admin-surface: #202429;
+  --oms-admin-alt: #292f36;
+  --oms-admin-text: #f1f4f7;
+  --oms-admin-muted: #bfc9d2;
+  --oms-admin-border: #616e7b;
+  --oms-admin-link: #9bd2ff;
+  --oms-admin-good: #99e1b0;
+  --oms-admin-warn: #f5cf85;
+  --oms-admin-error: #ffa8aa;
+  color-scheme: dark;
 }
 
-.status-info {
-  color: #72aee6;
+.oms-coupon-admin .oms-coupon-panel {
+  box-sizing: border-box;
+  margin: 1rem 0;
+  padding: clamp(.85rem, 2vw, 1.35rem);
+  border: 1px solid var(--oms-admin-border);
+  border-radius: .7rem;
+  background: var(--oms-admin-surface);
+  color: var(--oms-admin-text);
 }
 
-.oms-coupon-code {
-  text-transform: uppercase;
+.oms-coupon-admin .oms-coupon-panel h2 {
+  margin: 0 0 1rem;
+  color: var(--oms-admin-text);
+  font-size: 1.15rem;
+}
+
+.oms-coupon-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  max-width: 65rem;
+}
+
+@media (max-width: 980px) {
+  .oms-coupon-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 580px) {
+  .oms-coupon-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.oms-coupon-fields label {
+  display: block;
+  margin-bottom: .3rem;
+  font-weight: 600;
+}
+
+.oms-coupon-admin .oms-coupon-fields input,
+.oms-coupon-admin .oms-coupon-fields select,
+.oms-coupon-admin .tablenav select,
+.oms-coupon-admin .tablenav .current-page {
+  box-sizing: border-box;
+  min-height: 36px;
+  margin: 0;
+  border-color: var(--oms-admin-border);
+  background-color: var(--oms-admin-surface);
+  color: var(--oms-admin-text);
+}
+
+.oms-coupon-admin .oms-coupon-fields input,
+.oms-coupon-admin .oms-coupon-fields select {
+  width: 100%;
+}
+
+.oms-coupon-admin select {
+  appearance: auto;
+  background-image: none;
+}
+
+.oms-coupon-admin .notice-success {
+  border-left-color: var(--oms-admin-good);
+  background: var(--oms-admin-surface);
+  color: var(--oms-admin-text);
+}
+
+.oms-coupon-admin .tablenav .button,
+.oms-coupon-admin .toggle-row::before {
+  border-color: var(--oms-admin-border);
+  color: var(--oms-admin-link);
+}
+
+.oms-coupon-admin .tablenav .button {
+  background: var(--oms-admin-alt);
+}
+
+.oms-coupon-admin .tablenav .button.disabled {
+  color: var(--oms-admin-muted);
+}
+
+.oms-coupon-admin .description,
+.oms-coupon-admin .displaying-num,
+.oms-coupon-admin .tablenav-paging-text {
+  color: var(--oms-admin-muted);
+}
+
+.oms-coupon-admin .submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem .9rem;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.oms-coupon-admin .oms-coupon-table-frame {
+  overflow-x: auto;
+}
+
+.oms-coupon-admin .wp-list-table,
+.oms-coupon-admin .striped > tbody > :nth-child(even) {
+  border-color: var(--oms-admin-border);
+  background: var(--oms-admin-surface);
+}
+
+.oms-coupon-admin .striped > tbody > :nth-child(odd) {
+  background: var(--oms-admin-alt);
+}
+
+.oms-coupon-admin .wp-list-table td,
+.oms-coupon-admin .wp-list-table th,
+.oms-coupon-admin .wp-list-table tfoot td {
+  border-color: var(--oms-admin-border);
+  color: var(--oms-admin-text);
+}
+
+.oms-coupon-admin .wp-list-table a,
+.oms-coupon-admin .oms-coupon-copy {
+  color: var(--oms-admin-link);
+}
+
+.oms-coupon-admin .oms-coupon-code {
+  display: inline-block;
   font-weight: 700;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
-.oms-coupon-shortcode {
-  color: silver;
+.oms-coupon-admin .oms-coupon-copy {
+  max-width: 100%;
+  min-height: 30px;
+  padding: .1rem .4rem;
+  border: 1px solid var(--oms-admin-border);
+  border-radius: .3rem;
+  background: var(--oms-admin-alt);
+  font: 400 .8rem system-ui, sans-serif;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
-.oms-coupon-shortcode:focus,
-.oms-coupon-shortcode:hover {
-  color: #135e96;
+.oms-coupon-admin .oms-coupon-copy:focus {
+  outline: 2px solid var(--oms-admin-link);
+  outline-offset: 2px;
+}
+
+.oms-coupon-admin .oms-coupon-copy-value {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: .25rem 0 0;
+  border-color: var(--oms-admin-border);
+  background: var(--oms-admin-surface);
+  color: var(--oms-admin-text);
+}
+
+.oms-coupon-admin .status-success {
+  color: var(--oms-admin-good);
+}
+
+.oms-coupon-admin .status-warning {
+  color: var(--oms-admin-warn);
+}
+
+.oms-coupon-admin .status-error,
+.oms-coupon-admin .wp-list-table .delete a {
+  color: var(--oms-admin-error);
 }

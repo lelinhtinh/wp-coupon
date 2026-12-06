@@ -73,6 +73,10 @@ class Coupon_Admin
 	 */
 	public function enqueue_styles($hook_suffix)
 	{
+		if (!$this->is_coupon_page()) {
+			return;
+		}
+
 		wp_enqueue_style($this->plugin_name, plugin_dir_url(__FILE__) . 'css/coupon-admin.css', [], $this->version, 'all');
 	}
 
@@ -84,11 +88,11 @@ class Coupon_Admin
 	 */
 	public function enqueue_scripts($hook_suffix)
 	{
-		if (endsWith('/admin/partials/coupon-admin-display.php', $hook_suffix)) {
+		if (!$this->is_coupon_page()) {
 			return;
 		}
 
-		wp_enqueue_script($this->plugin_name, plugin_dir_url(__FILE__) . 'js/coupon-admin.js', ['jquery'], $this->version, false);
+		wp_enqueue_script($this->plugin_name, plugin_dir_url(__FILE__) . 'js/coupon-admin.js', ['jquery'], $this->version, true);
 
 		$title_nonce = wp_create_nonce($this->plugin_prefix . $this->plugin_name . '_create_nonce');
 		wp_localize_script(
@@ -97,8 +101,21 @@ class Coupon_Admin
 			[
 				'ajax_url' => admin_url('admin-ajax.php'),
 				'nonce'    => $title_nonce,
+				'copied'   => __('Copied to clipboard.', 'oms-coupon'),
+				'copy_manually' => __('Select and copy the text below.', 'oms-coupon'),
+				'creating' => __('Creating…', 'oms-coupon'),
+				'error'    => __('Could not create the coupon. Please try again.', 'oms-coupon'),
 			]
 		);
+	}
+
+	private function is_coupon_page()
+	{
+		$page = isset($GLOBALS['plugin_page']) ? $GLOBALS['plugin_page'] : '';
+		return in_array($page, [
+			plugin_basename(dirname(__FILE__) . '/partials/coupon-admin-display.php'),
+			plugin_basename(dirname(__DIR__) . '/public/partials/coupon-public-display.php'),
+		], true);
 	}
 
 	public function options_admin()
@@ -117,13 +134,26 @@ class Coupon_Admin
 	public function create_coupon()
 	{
 		check_ajax_referer($this->plugin_prefix . $this->plugin_name . '_create_nonce');
-		if (get_request_parameter('action') !== 'oms_coupon_create' || !current_user_can('administrator')) {
+		if (get_request_parameter('action') !== 'oms_coupon_create' || !current_user_can('manage_options')) {
 			header('Status: 403 Forbidden', true, 403);
 			wp_die();
 		}
 
 		$user_id  = get_current_user_id();
-		$code = sanitize_key(get_request_parameter('code'));
+		$code = get_request_parameter('code');
+		$limit = get_request_parameter('limit', null);
+		// The shared request helper treats the string "0" as empty.
+		if (isset($_POST['limit']) && $_POST['limit'] === '0') {
+			$limit = '0';
+		}
+		if (!is_string($code) || !preg_match('/^[a-z0-9_-]{3,16}$/iD', $code)
+			|| !is_string($limit) || !ctype_digit($limit) || (float) $limit > 2147483647) {
+			wp_send_json([
+				'status' => 'error',
+				'message' => __('Enter a valid coupon code and usage limit.', 'oms-coupon'),
+			], 422);
+		}
+		$code = sanitize_key($code);
 
 		global $wpdb;
 		$findOne = $wpdb->get_row($wpdb->prepare(
@@ -141,16 +171,19 @@ class Coupon_Admin
 		$type = in_array($type, ['percentage', 'numeric'], true) ? $type : 'percentage';
 		$value = get_request_parameter('value');
 		$value = !$value ? null : intval($value);
-		$limit = get_request_parameter('limit');
-		$limit = !$limit ? null : intval($limit);
+		$limit = (int) $limit;
 		$activated_at = get_request_parameter('activated_at');
-		$activated_date = !$activated_at ? null : tz_strtodate($activated_at);
 		$expired_at = get_request_parameter('expired_at');
-		$expired_date = !$expired_at ? null : tz_strtodate($expired_at);
-		if (
-			!is_null($activated_at) && !is_null($expired_at)
-			&& tz_strtodate($activated_at, true) > tz_strtodate($expired_at, true)
-		) {
+		try {
+			$activated_date = $activated_at ? tz_strtodate($activated_at) : null;
+			$expired_date = $expired_at ? tz_strtodate($expired_at) : null;
+		} catch (Throwable $error) {
+			wp_send_json([
+				'status' => 'error',
+				'message' => __('Enter valid activation and expiration dates.', 'oms-coupon'),
+			], 422);
+		}
+		if ($activated_date && $expired_date && $activated_date >= $expired_date) {
 			wp_send_json([
 				'status' => 'error',
 				'message' => esc_html__('Expiration Date must be after Activation Date', 'oms-coupon')
@@ -166,11 +199,14 @@ class Coupon_Admin
 			'expired_at' => $expired_date,
 			'created_by' => $user_id,
 		];
-		$wpdb->insert(
+		$inserted = $wpdb->insert(
 			$wpdb->prefix . 'oms_coupons',
 			$insert_data,
 			['%s', '%s', '%d', '%d', '%s', '%s', '%d']
 		);
+		if ($inserted !== 1) {
+			wp_send_json(['status' => 'error'], 500);
+		}
 		$insert_data['ID'] = $wpdb->insert_id;
 
 		wp_send_json([

@@ -69,7 +69,7 @@ class Coupon_Public_Table extends WP_List_Table
             'saved_at'   => esc_html__('Saved Date', 'oms-coupon'),
             'expired_at' => esc_html__('Expiration Date', 'oms-coupon'),
         ];
-        if (current_user_can('administrator')) {
+        if (current_user_can('manage_options')) {
             $columns['display_name'] = esc_html__('User Name', 'oms-coupon');
         }
 
@@ -105,7 +105,7 @@ class Coupon_Public_Table extends WP_List_Table
             'saved_at'   => ['saved_at', false],
             'expired_at' => ['expired_at', false],
         ];
-        if (current_user_can('administrator')) {
+        if (current_user_can('manage_options')) {
             $sortable_columns['display_name'] = ['display_name', false];
         }
 
@@ -205,7 +205,7 @@ class Coupon_Public_Table extends WP_List_Table
             );
         }
 
-        if (current_user_can('administrator')) {
+        if (current_user_can('manage_options')) {
             // Build delete row action.
             $delete_query_args = [
                 'page'      => $page,
@@ -222,11 +222,12 @@ class Coupon_Public_Table extends WP_List_Table
 
         // Return the code contents.
         return sprintf(
-            '<span class="oms-coupon-code%1$s">%2$s</span> <span data-code="%2$s" title="Click to Copy" class="oms-coupon-shortcode oms-coupon-copy">Copy</span>%4$s',
+            '<span class="oms-coupon-code%1$s">%2$s</span> <button type="button" class="oms-coupon-copy" data-copy="%3$s">%4$s</button>%5$s',
             !empty($item['expired_at']) && tz_strtodate($item['expired_at'], true) < tz_strtodate('now', true)  ? ' status-error' : '',
-            $item['code'],
-            $item['ID'],
-            $this->row_actions($actions)
+            esc_html($item['code']),
+            esc_attr(strtoupper($item['code'])),
+            esc_html__('Copy code', 'oms-coupon'),
+            $this->row_actions(isset($actions) ? $actions : [])
         );
     }
 
@@ -266,7 +267,7 @@ class Coupon_Public_Table extends WP_List_Table
         $actions = [
             'hide' => esc_html_x('Hide', 'List table bulk action', 'oms-coupon'),
         ];
-        if (current_user_can('administrator')) {
+        if (current_user_can('manage_options')) {
             $actions['delete'] = esc_html_x('Delete', 'List table bulk action', 'oms-coupon');
         }
 
@@ -285,30 +286,28 @@ class Coupon_Public_Table extends WP_List_Table
     protected function process_bulk_action()
     {
         global $wpdb;
-        $user_id = get_current_user_id();
+        $action = $this->current_action();
+        if ($action === 'delete' && !current_user_can('manage_options')) {
+            return;
+        }
+        $ids = oms_coupon_action_ids($action, $this->_args['singular'], $this->_args['plural']);
+        if (!$ids) {
+            return;
+        }
 
-        if (isset($_REQUEST[$this->_args['singular']])) {
-            $coupon_params = get_request_parameter($this->_args['singular']);
-            $ids = is_array($coupon_params)
-                ? implode(',', array_map('intval', $coupon_params))
-                : intval($coupon_params);
-
-            if ($this->current_action() === 'hide') {
-                $wpdb->query($wpdb->prepare(
-                    "UPDATE {$wpdb->prefix}oms_coupons_user SET active = 0
-                    WHERE oms_coupon_id IN(%s) AND user_id = %d",
-                    $ids,
-                    $user_id,
-                ));
-            }
-
-            if ($this->current_action() === 'delete' && current_user_can('administrator')) {
-                $wpdb->query($wpdb->prepare(
-                    "DELETE FROM {$wpdb->prefix}oms_coupons_user
-                    WHERE oms_coupon_id IN(%s)",
-                    $ids,
-                ));
-            }
+        $placeholders = implode(',', array_fill(0, count($ids), '%d'));
+        if ($action === 'hide') {
+            $ids[] = get_current_user_id();
+            $wpdb->query($wpdb->prepare(
+                "UPDATE {$wpdb->prefix}oms_coupons_user SET active = 0
+                WHERE oms_coupon_id IN ($placeholders) AND user_id = %d",
+                $ids
+            ));
+        } else {
+            $wpdb->query($wpdb->prepare(
+                "DELETE FROM {$wpdb->prefix}oms_coupons_user WHERE oms_coupon_id IN ($placeholders)",
+                $ids
+            ));
         }
     }
 
@@ -337,6 +336,7 @@ class Coupon_Public_Table extends WP_List_Table
         /**
          * REQUIRED for pagination.
          */
+        $this->process_bulk_action();
         $per_page = 20;
         $current_page = $this->get_pagenum();
         $offset_page = ($current_page - 1) * $per_page;
@@ -346,9 +346,7 @@ class Coupon_Public_Table extends WP_List_Table
          */
         $total_items = $wpdb->get_var(
             "SELECT COUNT(*) FROM {$wpdb->prefix}oms_coupons_user WHERE active = 1"
-                . current_user_can('administrator')
-                ? ''
-                : $wpdb->prepare(" AND user_id = %d", $user_id)
+                . (current_user_can('manage_options') ? '' : $wpdb->prepare(" AND user_id = %d", $user_id))
         );
 
         /*
@@ -374,7 +372,6 @@ class Coupon_Public_Table extends WP_List_Table
          * Optional. You can handle your bulk actions however you see fit. In this
          * case, we'll handle them within our package just to keep things clean.
          */
-        $this->process_bulk_action();
 
         // If no sort, default to user_id.
         $orderby = get_request_parameter('orderby', 'user_id');
@@ -391,7 +388,7 @@ class Coupon_Public_Table extends WP_List_Table
         /*
          * GET THE DATA!
          */
-        if (current_user_can('administrator')) {
+        if (current_user_can('manage_options')) {
             $data = $wpdb->get_results($wpdb->prepare(
                 "SELECT
                     c.ID, c.code, c.type, c.value, c.expired_at, cu.saved_at, cu.user_id, u.display_name

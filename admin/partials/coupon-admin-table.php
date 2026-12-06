@@ -217,11 +217,12 @@ class Coupon_Admin_Table extends WP_List_Table
 
         // Return the code contents.
         return sprintf(
-            '<span class="oms-coupon-code%1$s%2$s">%3$s</span> <span data-id="%4$d" title="Click to Copy" class="oms-coupon-shortcode">[oms_coupon id="%4$d"]</span>%5$s',
+            '<span class="oms-coupon-code%1$s%2$s">%3$s</span> <button type="button" class="oms-coupon-copy" data-copy="%4$s">%5$s</button>%6$s',
             empty($item['limit']) || intval($item['limit']) > intval($item['number_of_uses']) ? '' : ' status-warning',
             !empty($item['expired_at']) && tz_strtodate($item['expired_at'], true) < tz_strtodate('now', true)  ? ' status-error' : '',
-            $item['code'],
-            $item['ID'],
+            esc_html($item['code']),
+            esc_attr(sprintf('[oms_coupon id="%d"]', $item['ID'])),
+            esc_html__('Copy shortcode', 'oms-coupon'),
             $this->row_actions($actions)
         );
     }
@@ -298,32 +299,29 @@ class Coupon_Admin_Table extends WP_List_Table
     {
         global $wpdb;
 
-        if (isset($_REQUEST[$this->_args['singular']])) {
-            $coupon_params = get_request_parameter($this->_args['singular']);
-            $ids = is_array($coupon_params)
-                ? implode(',', array_map('intval', $coupon_params))
-                : intval($coupon_params);
-
-            switch ($this->current_action()) {
-                case 'hide':
-                    $wpdb->query($wpdb->prepare(
-                        "UPDATE {$wpdb->prefix}oms_coupons SET active = 0 WHERE ID IN(%s)",
-                        $ids,
-                    ));
-                    break;
-                case 'delete':
-                    $wpdb->query($wpdb->prepare(
-                        "DELETE FROM {$wpdb->prefix}oms_coupons WHERE ID IN(%s)",
-                        $ids,
-                    ));
-                    $wpdb->query($wpdb->prepare(
-                        "DELETE FROM {$wpdb->prefix}oms_coupons_user WHERE oms_coupon_id IN(%s)",
-                        $ids,
-                    ));
-                    break;
-                default:
-                    break;
-            }
+        if (!current_user_can('manage_options')) {
+            return;
+        }
+        $action = $this->current_action();
+        $ids = oms_coupon_action_ids($action, $this->_args['singular'], $this->_args['plural']);
+        if (!$ids) {
+            return;
+        }
+        $placeholders = implode(',', array_fill(0, count($ids), '%d'));
+        if ($action === 'hide') {
+            $wpdb->query($wpdb->prepare(
+                "UPDATE {$wpdb->prefix}oms_coupons SET active = 0 WHERE ID IN ($placeholders)",
+                $ids
+            ));
+        } else {
+            $wpdb->query($wpdb->prepare(
+                "DELETE FROM {$wpdb->prefix}oms_coupons WHERE ID IN ($placeholders)",
+                $ids
+            ));
+            $wpdb->query($wpdb->prepare(
+                "DELETE FROM {$wpdb->prefix}oms_coupons_user WHERE oms_coupon_id IN ($placeholders)",
+                $ids
+            ));
         }
     }
 
@@ -351,6 +349,7 @@ class Coupon_Admin_Table extends WP_List_Table
         /**
          * REQUIRED for pagination.
          */
+        $this->process_bulk_action();
         $per_page = 10;
         $current_page = $this->get_pagenum();
         $offset_page = ($current_page - 1) * $per_page;
@@ -383,7 +382,6 @@ class Coupon_Admin_Table extends WP_List_Table
          * Optional. You can handle your bulk actions however you see fit. In this
          * case, we'll handle them within our package just to keep things clean.
          */
-        $this->process_bulk_action();
 
         // If no sort, default to ID.
         $orderby = get_request_parameter('orderby', 'ID');

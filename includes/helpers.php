@@ -23,15 +23,10 @@ function tz_strtodate($str, $to_timestamp = false)
     if (!empty($tz_string)) {
         // If site timezone option string exists, use it
         $timezone = $tz_string;
-    } elseif ($tz_offset == 0) {
-        // get UTC offset, if it isn’t set then return UTC
-        $timezone = 'UTC';
     } else {
-        $timezone = $tz_offset;
-
-        if (substr($tz_offset, 0, 1) != '-' && substr($tz_offset, 0, 1) != '+' && substr($tz_offset, 0, 1) != 'U') {
-            $timezone = '+' . $tz_offset;
-        }
+        $minutes = (int) round((float) $tz_offset * 60);
+        $absolute_minutes = abs($minutes);
+        $timezone = sprintf('%s%02d:%02d', $minutes < 0 ? '-' : '+', intdiv($absolute_minutes, 60), $absolute_minutes % 60);
     }
 
     $datetime = new DateTime($str, new DateTimeZone($timezone));
@@ -64,4 +59,22 @@ function get_request_parameter($key, $default = '')
         }, $_REQUEST[$key]);
     }
     return strip_tags((string) wp_unslash($_REQUEST[$key]));
+}
+
+/**
+ * Get coupon IDs from a verified list-table action.
+ */
+function oms_coupon_action_ids($action, $parameter, $table_plural)
+{
+    if (!in_array($action, ['hide', 'delete'], true)) {
+        return [];
+    }
+    $selection = get_request_parameter($parameter, []);
+    $ids = array_values(array_unique(array_filter(array_map('absint', (array) $selection))));
+    if (!$ids) {
+        return [];
+    }
+
+    check_admin_referer(is_array($selection) ? 'bulk-' . $table_plural : $action . 'coupon_' . $ids[0]);
+    return $ids;
 }

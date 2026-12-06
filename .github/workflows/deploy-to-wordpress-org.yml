@@ -12,6 +12,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Verify release metadata
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          awk -v version="$GITHUB_REF_NAME" '$1 == "*" && $2 == "Version:" && $3 == version { found = 1 } END { exit !found }' coupon.php
+          grep -Fx "define('COUPON_VERSION', '$GITHUB_REF_NAME');" coupon.php
+          grep -Fx "Stable tag: $GITHUB_REF_NAME" readme.txt
+          grep -Fx "= $GITHUB_REF_NAME =" readme.txt
+          grep -Eq '^Tested up to: [0-9]+\.[0-9]+$' readme.txt
+          if grep -qiE '^\s*\*\s*Tested up to:' coupon.php; then
+            echo "::error::Declare Tested up to in readme.txt only."
+            exit 1
+          fi
+
       - name: WordPress Plugin Deploy
         uses: 10up/action-wordpress-plugin-deploy@stable
         env:

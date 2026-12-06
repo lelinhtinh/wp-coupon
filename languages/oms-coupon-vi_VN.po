@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: OMS Coupon 1.0.0\n"
+"Project-Id-Version: OMS Coupon 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-coupon\n"
 "POT-Creation-Date: 2022-11-24T21:49:56+00:00\n"
 "PO-Revision-Date: 2022-12-02 23:42+0700\n"
@@ -167,3 +167,78 @@ msgstr "Ngày lưu"
 #: public/partials/coupon-public-table.php:73
 msgid "User Name"
 msgstr "Người dùng"
+
+msgid "Saving…"
+msgstr "Đang lưu…"
+
+msgid "Saved"
+msgstr "Đã lưu"
+
+msgid "Coupon saved to your list."
+msgstr "Đã lưu mã ưu đãi vào danh sách của bạn."
+
+msgid "Could not save the coupon. Please try again."
+msgstr "Không thể lưu mã ưu đãi. Vui lòng thử lại."
+
+msgid "Expired"
+msgstr "Đã hết hạn"
+
+msgid "Unavailable"
+msgstr "Không khả dụng"
+
+msgid "Save coupon"
+msgstr "Lưu mã ưu đãi"
+
+msgid "Available from"
+msgstr "Có hiệu lực từ"
+
+msgid "Expires"
+msgstr "Hết hạn"
+
+msgid "Log in to save"
+msgstr "Đăng nhập để lưu"
+
+msgid "This coupon is no longer available."
+msgstr "Mã ưu đãi này không còn khả dụng."
+
+msgid "You have already saved this coupon."
+msgstr "Bạn đã lưu mã ưu đãi này."
+
+msgid "Copied to clipboard."
+msgstr "Đã sao chép."
+
+msgid "Select and copy the text below."
+msgstr "Chọn và sao chép nội dung bên dưới."
+
+msgid "Creating…"
+msgstr "Đang tạo…"
+
+msgid "Could not create the coupon. Please try again."
+msgstr "Không thể tạo mã ưu đãi. Vui lòng thử lại."
+
+msgid "Enter a valid coupon code and usage limit."
+msgstr "Nhập mã ưu đãi và giới hạn sử dụng hợp lệ."
+
+msgid "Enter valid activation and expiration dates."
+msgstr "Nhập ngày bắt đầu và ngày hết hạn hợp lệ."
+
+msgid "Coupon created. Copy its shortcode from the list below."
+msgstr "Đã tạo mã ưu đãi. Sao chép shortcode từ danh sách bên dưới."
+
+msgid "Discount type"
+msgstr "Loại giảm giá"
+
+msgid "Dates are optional and use the site’s time zone."
+msgstr "Có thể để trống ngày. Ngày giờ sử dụng múi giờ của trang web."
+
+msgid "Coupons"
+msgstr "Mã ưu đãi"
+
+msgid "Saved coupons"
+msgstr "Mã ưu đãi đã lưu"
+
+msgid "Copy shortcode"
+msgstr "Sao chép shortcode"
+
+msgid "Copy code"
+msgstr "Sao chép mã"

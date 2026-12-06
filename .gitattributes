@@ -1,0 +1,9 @@
+/.gitattributes export-ignore
+/.github export-ignore
+/.gitignore export-ignore
+/.vscode export-ignore
+/.env.example export-ignore
+/AGENTS.md export-ignore
+/Dockerfile export-ignore
+/docker-compose.yml export-ignore
+/jsconfig.json export-ignore
