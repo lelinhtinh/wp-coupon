@@ -89,12 +89,21 @@
 
 .oms-coupon-content,
 .oms-coupon-save {
+  padding: .85rem 1.05rem;
+}
+
+.oms-coupon-content {
+  box-sizing: border-box;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: .75rem 1rem;
-  padding: .9rem 1.1rem;
+  min-block-size: 3.6rem;
+  gap: .4rem .85rem;
+}
+
+.oms-coupon-code-placeholder {
+  font-weight: 650;
 }
 
 .oms-coupon-content > *,
@@ -125,10 +134,25 @@
 }
 
 .oms-coupon-save {
+  display: grid;
+  gap: .65rem;
   border-top: 1px dashed var(--oms-border);
   background: var(--oms-panel);
 }
 
+.oms-coupon-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: .5rem;
+}
+
+.oms-coupon-details {
+  display: grid;
+  gap: .15rem;
+}
+
+.oms-coupon-status,
 .oms-coupon-remaining,
 .oms-coupon-timer,
 .oms-coupon-expire,
@@ -177,10 +201,6 @@
   cursor: default;
 }
 
-.oms-coupon-feedback {
-  flex: 1 0 100%;
-}
-
 .oms-coupon-feedback:empty {
   position: absolute;
   width: 1px;
@@ -209,8 +229,26 @@
   font-variant-numeric: tabular-nums;
 }
 
-.oms-coupon-guest-status {
-  color: var(--oms-danger);
-  font-size: .875rem;
+.oms-coupon-status {
+  color: var(--oms-text);
   font-weight: 650;
+}
+
+.oms-coupon-claimed .oms-coupon-status {
+  color: var(--oms-success);
+}
+
+.oms-coupon-affiliate-disclosure {
+  color: var(--oms-muted);
+  font-size: .8rem;
+}
+
+.oms-coupon-affiliate-actions .oms-coupon-affiliate-copy {
+  border-color: var(--oms-border);
+  background: var(--oms-surface);
+  color: var(--oms-text);
+}
+
+.oms-coupon-affiliate-actions .oms-coupon-affiliate-copy:hover:not([aria-disabled="true"]) {
+  border-color: var(--oms-focus);
 }

@@ -60,5 +60,7 @@ function oms_uninstall()
 	$table_name = $wpdb->prefix . $plugin_name;
 	$wpdb->query("DROP TABLE IF EXISTS {$table_name},{$table_name}_user;");
 	delete_option($plugin_name . '_version');
+	delete_option('oms_coupon_modes_schema');
+	delete_metadata('user', 0, $wpdb->prefix . 'oms_coupon_last_mode', '', true);
 }
 oms_uninstall();

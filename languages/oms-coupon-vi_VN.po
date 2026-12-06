@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: OMS Coupon 1.1.0\n"
+"Project-Id-Version: OMS Coupon 1.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-coupon\n"
 "POT-Creation-Date: 2022-11-24T21:49:56+00:00\n"
 "PO-Revision-Date: 2022-12-02 23:42+0700\n"
@@ -234,7 +234,7 @@ msgstr "Có thể để trống ngày. Ngày giờ sử dụng múi giờ của 
 msgid "Coupons"
 msgstr "Mã ưu đãi"
 
-msgid "Saved coupons"
+msgid "Saved Coupons"
 msgstr "Mã ưu đãi đã lưu"
 
 msgid "Copy shortcode"
@@ -242,3 +242,121 @@ msgstr "Sao chép shortcode"
 
 msgid "Copy code"
 msgstr "Sao chép mã"
+
+msgid "Copy"
+msgstr "Sao chép"
+
+msgid "Coppied"
+msgstr "Đã sao chép"
+
+msgid "Expired Coupons"
+msgstr "Mã ưu đãi đã hết hạn"
+
+msgid "Show code"
+msgstr "Hiện mã"
+
+msgid "Save to view code"
+msgstr "Lưu để xem mã"
+
+msgid ""
+"Enter a valid discount. Percentage discounts must be between 0 and 100."
+msgstr ""
+"Nhập mức giảm giá hợp lệ. Giá trị phần trăm phải nằm trong khoảng từ 0 đến "
+"100."
+
+msgid "Expiration must be in the future and after activation."
+msgstr "Ngày hết hạn phải ở tương lai và sau thời điểm kích hoạt."
+
+msgid "Team Reward"
+msgstr "Quà nội bộ"
+
+msgid "Affiliate Offer"
+msgstr "Ưu đãi affiliate"
+
+msgid "Coupon Mode"
+msgstr "Chế độ coupon"
+
+msgid "Your last used mode is selected the next time you create a coupon."
+msgstr "Lần tạo coupon tiếp theo sẽ dùng chế độ bạn dùng gần nhất."
+
+msgid "Affiliate URL"
+msgstr "Liên kết affiliate"
+
+msgid "Enter a valid affiliate URL starting with http:// or https://."
+msgstr "Nhập liên kết affiliate hợp lệ bắt đầu bằng http:// hoặc https://."
+
+msgid "Available soon"
+msgstr "Sắp có hiệu lực"
+
+msgid "Visit store"
+msgstr "Đến cửa hàng"
+
+msgid "We may earn a commission from this link."
+msgstr "Chúng tôi có thể nhận hoa hồng từ liên kết này."
+
+msgid "Select and copy the text above."
+msgstr "Chọn và sao chép nội dung bên trên."
+
+msgid "Members claim a limited number of rewards."
+msgstr "Thành viên tranh số suất quà có hạn."
+
+msgid "Visitors can copy a public code and visit the store."
+msgstr "Khách truy cập có thể sao chép mã công khai và đến cửa hàng."
+
+msgid "Coupon Details"
+msgstr "Thông tin coupon"
+
+msgid "3–16 letters, numbers, hyphens or underscores."
+msgstr "Từ 3 đến 16 ký tự, gồm chữ cái, chữ số, dấu gạch nối hoặc gạch dưới."
+
+msgid "Maximum number of members who can claim this coupon."
+msgstr "Số thành viên tối đa có thể nhận coupon này."
+
+msgid "Discount Value (optional)"
+msgstr "Giá trị giảm giá (không bắt buộc)"
+
+msgid "Schedule (optional)"
+msgstr "Lịch áp dụng (không bắt buộc)"
+
+msgid ""
+"Leave the dates blank to start immediately and keep the coupon open. Dates "
+"use the site’s time zone."
+msgstr ""
+"Bỏ trống thời điểm bắt đầu để áp dụng ngay, hoặc bỏ trống thời điểm hết hạn "
+"để coupon không hết hạn. Ngày giờ dùng múi giờ của trang web."
+
+msgid "Claiming…"
+msgstr "Đang nhận quà…"
+
+msgid "Loading code…"
+msgstr "Đang tải mã…"
+
+msgid "Claim reward"
+msgstr "Nhận quà"
+
+msgid "Show my code"
+msgstr "Hiện mã của tôi"
+
+msgid "You claimed this reward"
+msgstr "Bạn đã nhận quà"
+
+msgid "Your code is ready to copy."
+msgstr "Có thể sao chép mã của bạn."
+
+msgid "All rewards claimed"
+msgstr "Đã hết suất"
+
+msgid "Refresh to see the offer"
+msgstr "Tải lại để xem ưu đãi"
+
+msgid "Remaining slots"
+msgstr "Suất còn lại"
+
+msgid "Log in to claim"
+msgstr "Đăng nhập để nhận quà"
+
+msgid "This coupon has expired."
+msgstr "Coupon này đã hết hạn."
+
+msgid "This coupon is not open yet."
+msgstr "Coupon này chưa mở lượt nhận."

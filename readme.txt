@@ -4,7 +4,7 @@ Donate link: https://github.com/lelinhtinh
 Tags: affiliate, coupon, coupons, deal, deals
 Requires at least: 4.4
 Tested up to: 7.1
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -14,6 +14,8 @@ WordPress Coupon plugin to promote affiliate coupon and deals on your WordPress 
 == Description ==
 
 WordPress Coupon plugin to promote affiliate coupon and deals on your WordPress site. Free and [open-source](https://github.com/lelinhtinh/wp-coupon).
+
+Use Team Reward for timed, limited claims by signed-in members. Use Affiliate Offer for public coupon codes and a sponsored store link. Both work with the `[oms_coupon]` shortcode.
 
 == Installation ==
 
@@ -37,6 +39,13 @@ Ha ha... maybe.
 4. Coupon list in admin view.
 
 == Changelog ==
+
+= 1.2.0 =
+* Add Team Reward and Affiliate Offer modes. The creation form remembers the most recent mode per administrator and site.
+* Keep team reward codes private until claimed and enforce claim limits when requests arrive concurrently.
+* Separate hidden and expired coupon views and add bulk restoration for hidden coupons.
+* Improve coupon cards, status labels, scheduling, and keyboard-friendly copying on desktop and mobile.
+* Add full-page screenshots of both modes to the GitHub repository.
 
 = 1.1.0 =
 * Improve coupon cards, the coupon manager and saved coupon lists for light and dark themes.

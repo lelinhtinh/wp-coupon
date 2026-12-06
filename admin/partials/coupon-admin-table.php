@@ -28,14 +28,17 @@
  */
 class Coupon_Admin_Table extends WP_List_Table
 {
+    private $show_hidden;
+
     /**
      * Coupone_List_Table constructor.
      *
      * REQUIRED. Set up a constructor that references the parent constructor. We
      * use the parent reference to set some default configs.
      */
-    public function __construct()
+    public function __construct($show_hidden = false)
     {
+        $this->show_hidden = $show_hidden;
         // Set parent defaults.
         parent::__construct([
             'singular' => 'coupon',    // Singular name of the listed records.
@@ -143,9 +146,9 @@ class Coupon_Admin_Table extends WP_List_Table
             case 'expired_at':
             case 'number_of_uses':
             case 'used_by':
-                return $item[$column_name];
+                return esc_html($item[$column_name]);
             default:
-                return print_r($item, true); // Show the whole array for troubleshooting purposes.
+                return '';
         }
     }
 
@@ -187,43 +190,44 @@ class Coupon_Admin_Table extends WP_List_Table
      */
     protected function column_code($item)
     {
-        $page = get_request_parameter('page', 1);
-
-        // Build hide row action.
-        $hide_query_args = [
-            'page'      => $page,
-            'action'    => 'hide',
+        $visibility_action = $this->show_hidden ? 'restore' : 'hide';
+        $labels = [
+            $visibility_action => $this->show_hidden
+                ? esc_html_x('Restore', 'List table row action', 'oms-coupon')
+                : esc_html_x('Hide', 'List table row action', 'oms-coupon'),
+            'delete' => esc_html_x('Delete', 'List table row action', 'oms-coupon'),
+        ];
+        $query = [
+            'page' => plugin_basename(__DIR__ . '/coupon-admin-display.php'),
             $this->_args['singular'] => $item['ID'],
         ];
+        if ($this->show_hidden) {
+            $query['coupon_view'] = 'hidden';
+        }
 
-        $actions['hide'] = sprintf(
-            '<a href="%1$s">%2$s</a>',
-            esc_url(wp_nonce_url(add_query_arg($hide_query_args, 'admin.php'), 'hidecoupon_' . $item['ID'])),
-            esc_html_x('Hide', 'List table row action', 'oms-coupon')
+        $actions = [];
+        foreach ($labels as $action => $label) {
+            $url = add_query_arg(['action' => $action] + $query, admin_url('admin.php'));
+            $actions[$action] = sprintf(
+                '<a href="%1$s">%2$s</a>',
+                esc_url(wp_nonce_url($url, $action . 'coupon_' . $item['ID'])),
+                $label
+            );
+        }
+
+        $copy_action = sprintf(
+            '<button type="button" class="button-link oms-coupon-copy oms-coupon-copy-shortcode" data-copy="%1$s" aria-label="%2$s">%3$s</button>',
+            esc_attr(sprintf('[oms_coupon id="%d"]', $item['ID'])),
+            esc_attr__('Copy shortcode', 'oms-coupon'),
+            esc_html__('Copy', 'oms-coupon')
         );
 
-        // Build delete row action.
-        $delete_query_args = [
-            'page'      => $page,
-            'action'    => 'delete',
-            $this->_args['singular'] => $item['ID'],
-        ];
-
-        $actions['delete'] = sprintf(
-            '<a href="%1$s">%2$s</a>',
-            esc_url(wp_nonce_url(add_query_arg($delete_query_args, 'admin.php'), 'deletecoupon_' . $item['ID'])),
-            esc_html_x('Delete', 'List table row action', 'oms-coupon')
-        );
-
-        // Return the code contents.
         return sprintf(
-            '<span class="oms-coupon-code%1$s%2$s">%3$s</span> <button type="button" class="oms-coupon-copy" data-copy="%4$s">%5$s</button>%6$s',
+            '<span class="oms-coupon-code%1$s%2$s">%3$s</span>%4$s',
             empty($item['limit']) || intval($item['limit']) > intval($item['number_of_uses']) ? '' : ' status-warning',
             !empty($item['expired_at']) && tz_strtodate($item['expired_at'], true) < tz_strtodate('now', true)  ? ' status-error' : '',
             esc_html($item['code']),
-            esc_attr(sprintf('[oms_coupon id="%d"]', $item['ID'])),
-            esc_html__('Copy shortcode', 'oms-coupon'),
-            $this->row_actions($actions)
+            $this->row_actions(['copy' => $copy_action] + $actions)
         );
     }
 
@@ -278,12 +282,12 @@ class Coupon_Admin_Table extends WP_List_Table
      */
     protected function get_bulk_actions()
     {
-        $actions = [
-            'hide' => esc_html_x('Hide', 'List table bulk action', 'oms-coupon'),
+        return [
+            $this->show_hidden ? 'restore' : 'hide' => $this->show_hidden
+                ? esc_html_x('Restore', 'List table bulk action', 'oms-coupon')
+                : esc_html_x('Hide', 'List table bulk action', 'oms-coupon'),
             'delete' => esc_html_x('Delete', 'List table bulk action', 'oms-coupon'),
         ];
-
-        return $actions;
     }
 
     /**
@@ -303,23 +307,22 @@ class Coupon_Admin_Table extends WP_List_Table
             return;
         }
         $action = $this->current_action();
-        $ids = oms_coupon_action_ids($action, $this->_args['singular'], $this->_args['plural']);
+        $ids = oms_coupon_action_ids($action, $this->_args['singular'], $this->_args['plural'], array_keys($this->get_bulk_actions()));
         if (!$ids) {
             return;
         }
         $placeholders = implode(',', array_fill(0, count($ids), '%d'));
-        if ($action === 'hide') {
+        if ($action !== 'delete') {
+            $active = $action === 'restore' ? 1 : 0;
             $wpdb->query($wpdb->prepare(
-                "UPDATE {$wpdb->prefix}oms_coupons SET active = 0 WHERE ID IN ($placeholders)",
-                $ids
+                "UPDATE {$wpdb->prefix}oms_coupons SET active = %d WHERE ID IN ($placeholders)",
+                array_merge([$active], $ids)
             ));
         } else {
             $wpdb->query($wpdb->prepare(
-                "DELETE FROM {$wpdb->prefix}oms_coupons WHERE ID IN ($placeholders)",
-                $ids
-            ));
-            $wpdb->query($wpdb->prepare(
-                "DELETE FROM {$wpdb->prefix}oms_coupons_user WHERE oms_coupon_id IN ($placeholders)",
+                "DELETE c, cu FROM {$wpdb->prefix}oms_coupons AS c
+                LEFT JOIN {$wpdb->prefix}oms_coupons_user AS cu ON cu.oms_coupon_id = c.ID
+                WHERE c.ID IN ($placeholders)",
                 $ids
             ));
         }
@@ -351,13 +354,14 @@ class Coupon_Admin_Table extends WP_List_Table
          */
         $this->process_bulk_action();
         $per_page = 10;
-        $current_page = $this->get_pagenum();
+        $active = $this->show_hidden ? 0 : 1;
+        $total_items = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM {$wpdb->prefix}oms_coupons WHERE active = %d",
+            $active
+        ));
+        $total_pages = (int) ceil($total_items / $per_page);
+        $current_page = min($this->get_pagenum(), max(1, $total_pages));
         $offset_page = ($current_page - 1) * $per_page;
-
-        /**
-         * Total active coupons.
-         */
-        $total_items = $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}oms_coupons WHERE active = 1");
 
         /*
          * REQUIRED. Now we need to define our column headers. This includes a complete
@@ -388,7 +392,7 @@ class Coupon_Admin_Table extends WP_List_Table
         if (!in_array($orderby, array_keys($sortable), true)) {
             $orderby = 'ID';
         }
-        $order = 'ASC' === strtoupper(get_request_parameter('order')) ? 'ASC' : 'DESC';
+        $order = 'ASC' === strtoupper(get_request_parameter('order', '', false)) ? 'ASC' : 'DESC';
         $orderby_sql = 'c.' . sanitize_sql_orderby("{$orderby} {$order}");
 
         /*
@@ -397,16 +401,17 @@ class Coupon_Admin_Table extends WP_List_Table
         $data = $wpdb->get_results($wpdb->prepare(
             "SELECT
                 c.ID, c.code, c.type, c.value, c.limit, c.activated_at, c.expired_at,
-                GROUP_CONCAT(u.display_name SEPARATOR ', ') AS used_by, COUNT(u.ID) AS number_of_uses
+                GROUP_CONCAT(u.display_name SEPARATOR ', ') AS used_by, COUNT(cu.user_id) AS number_of_uses
             FROM {$wpdb->prefix}oms_coupons AS c
             LEFT JOIN {$wpdb->prefix}oms_coupons_user AS cu ON cu.oms_coupon_id = c.ID
             LEFT JOIN {$wpdb->prefix}users AS u ON cu.user_id = u.ID
-            WHERE c.active = 1
+            WHERE c.active = %3\$d
             GROUP BY c.ID, c.code, c.type, c.value, c.limit, c.activated_at, c.expired_at
             ORDER BY {$orderby_sql}
             LIMIT %1\$d OFFSET %2\$d",
             $per_page,
             $offset_page,
+            $active,
         ), ARRAY_A);
 
         /*
@@ -421,7 +426,7 @@ class Coupon_Admin_Table extends WP_List_Table
         $this->set_pagination_args([
             'total_items' => $total_items,                     // WE have to calculate the total number of items.
             'per_page'    => $per_page,                        // WE have to determine how many items to show on a page.
-            'total_pages' => ceil($total_items / $per_page),   // WE have to calculate the total number of pages.
+            'total_pages' => $total_pages,   // WE have to calculate the total number of pages.
         ]);
     }
 }

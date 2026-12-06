@@ -57,20 +57,95 @@
   font-size: 1.15rem;
 }
 
+.oms-coupon-admin .oms-coupon-list-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.oms-coupon-admin .oms-coupon-list-header h2 {
+  margin: 0;
+}
+
+.oms-coupon-admin .oms-coupon-list-header .button {
+  border-color: var(--oms-admin-border);
+  background: var(--oms-admin-alt);
+  color: var(--oms-admin-link);
+}
+
+.oms-coupon-create-form {
+  max-width: 52rem;
+}
+
+.oms-coupon-form-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 1rem;
+}
+
+.oms-coupon-form-group + .oms-coupon-form-group {
+  margin-top: .45rem;
+}
+
+.oms-coupon-form-group legend {
+  padding: 0;
+  margin-bottom: .55rem;
+  color: var(--oms-admin-text);
+  font-weight: 700;
+}
+
+.oms-coupon-form-group > .description {
+  margin: 0 0 .65rem;
+}
+
+.oms-coupon-mode-options + .description {
+  margin: .45rem 0 0;
+}
+
+.oms-coupon-mode-options,
 .oms-coupon-fields {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  max-width: 65rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .8rem 1rem;
 }
 
-@media (max-width: 980px) {
-  .oms-coupon-fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.oms-coupon-mode-choice {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+  min-width: 0;
+  padding: .75rem;
+  border: 1px solid var(--oms-admin-border);
+  border-radius: .45rem;
+  cursor: pointer;
 }
 
-@media (max-width: 580px) {
+.oms-coupon-mode-choice input[type="radio"] {
+  flex: 0 0 auto;
+  margin: .17rem 0 0;
+}
+
+.oms-coupon-mode-choice .description {
+  display: block;
+  margin: .2rem 0 0;
+}
+
+.oms-coupon-mode-choice:focus-within {
+  outline: 2px solid var(--oms-admin-link);
+  outline-offset: 2px;
+}
+
+.oms-coupon-mode-choice:has(input:checked) {
+  border-color: var(--oms-admin-link);
+  background: var(--oms-admin-alt);
+}
+
+@media (max-width: 600px) {
+  .oms-coupon-mode-options,
   .oms-coupon-fields {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -97,6 +172,7 @@
 .oms-coupon-admin .oms-coupon-fields input,
 .oms-coupon-admin .oms-coupon-fields select {
   width: 100%;
+  min-width: 0;
 }
 
 .oms-coupon-admin select {
@@ -139,6 +215,12 @@
   padding: 0;
 }
 
+.oms-coupon-create-form .submit {
+  margin-top: 0;
+  padding-top: .85rem;
+  border-top: 1px solid var(--oms-admin-border);
+}
+
 .oms-coupon-admin .oms-coupon-table-frame {
   overflow-x: auto;
 }
@@ -170,20 +252,6 @@
   font-weight: 700;
   text-transform: uppercase;
   overflow-wrap: anywhere;
-}
-
-.oms-coupon-admin .oms-coupon-copy {
-  max-width: 100%;
-  min-height: 30px;
-  padding: .1rem .4rem;
-  border: 1px solid var(--oms-admin-border);
-  border-radius: .3rem;
-  background: var(--oms-admin-alt);
-  font: 400 .8rem system-ui, sans-serif;
-  text-align: start;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  cursor: pointer;
 }
 
 .oms-coupon-admin .oms-coupon-copy:focus {

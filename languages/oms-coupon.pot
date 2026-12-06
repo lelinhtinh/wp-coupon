@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: OMS Coupon 1.1.0\n"
+"Project-Id-Version: OMS Coupon 1.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-coupon\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -229,11 +229,125 @@ msgstr ""
 msgid "Coupons"
 msgstr ""
 
-msgid "Saved coupons"
+msgid "Saved Coupons"
 msgstr ""
 
 msgid "Copy shortcode"
 msgstr ""
 
 msgid "Copy code"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Coppied"
+msgstr ""
+
+msgid "Expired Coupons"
+msgstr ""
+
+msgid "Show code"
+msgstr ""
+
+msgid "Save to view code"
+msgstr ""
+
+msgid ""
+"Enter a valid discount. Percentage discounts must be between 0 and 100."
+msgstr ""
+
+msgid "Expiration must be in the future and after activation."
+msgstr ""
+
+msgid "Team Reward"
+msgstr ""
+
+msgid "Affiliate Offer"
+msgstr ""
+
+msgid "Coupon Mode"
+msgstr ""
+
+msgid "Your last used mode is selected the next time you create a coupon."
+msgstr ""
+
+msgid "Affiliate URL"
+msgstr ""
+
+msgid "Enter a valid affiliate URL starting with http:// or https://."
+msgstr ""
+
+msgid "Available soon"
+msgstr ""
+
+msgid "Visit store"
+msgstr ""
+
+msgid "We may earn a commission from this link."
+msgstr ""
+
+msgid "Select and copy the text above."
+msgstr ""
+
+msgid "Members claim a limited number of rewards."
+msgstr ""
+
+msgid "Visitors can copy a public code and visit the store."
+msgstr ""
+
+msgid "Coupon Details"
+msgstr ""
+
+msgid "3–16 letters, numbers, hyphens or underscores."
+msgstr ""
+
+msgid "Maximum number of members who can claim this coupon."
+msgstr ""
+
+msgid "Discount Value (optional)"
+msgstr ""
+
+msgid "Schedule (optional)"
+msgstr ""
+
+msgid ""
+"Leave the dates blank to start immediately and keep the coupon open. Dates "
+"use the site’s time zone."
+msgstr ""
+
+msgid "Claiming…"
+msgstr ""
+
+msgid "Loading code…"
+msgstr ""
+
+msgid "Claim reward"
+msgstr ""
+
+msgid "Show my code"
+msgstr ""
+
+msgid "You claimed this reward"
+msgstr ""
+
+msgid "Your code is ready to copy."
+msgstr ""
+
+msgid "All rewards claimed"
+msgstr ""
+
+msgid "Refresh to see the offer"
+msgstr ""
+
+msgid "Remaining slots"
+msgstr ""
+
+msgid "Log in to claim"
+msgstr ""
+
+msgid "This coupon has expired."
+msgstr ""
+
+msgid "This coupon is not open yet."
 msgstr ""

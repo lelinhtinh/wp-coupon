@@ -81,6 +81,8 @@ class Coupon_Activator
 			$sql .= "CREATE TABLE {$table_name} (
 				`ID` BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
 				`code` VARCHAR(16) NOT NULL,
+				`mode` VARCHAR(20) NOT NULL DEFAULT 'team_reward',
+				`affiliate_url` TEXT NULL,
 				`type` ENUM('percentage','numeric') NOT NULL DEFAULT 'percentage',
 				`value` INT(10) UNSIGNED NULL DEFAULT NULL,
 				`limit` INT(10) UNSIGNED NOT NULL DEFAULT '1',
@@ -109,6 +111,41 @@ class Coupon_Activator
 			dbDelta($sql);
 		}
 		add_option(self::$plugin . '_version', self::$version);
+		self::maybe_upgrade_modes();
+	}
+
+	/**
+	 * Add coupon modes to existing sites without rewriting coupon or claim history.
+	 */
+	public static function maybe_upgrade_modes()
+	{
+		if (get_option('oms_coupon_modes_schema') === '1') {
+			return true;
+		}
+
+		global $wpdb;
+		$table = $wpdb->prefix . 'oms_coupons';
+		$columns = $wpdb->get_col("SHOW COLUMNS FROM {$table}");
+		if (!$columns) {
+			return false;
+		}
+
+		$changes = array_diff_key([
+			'mode' => "ADD COLUMN `mode` VARCHAR(20) NOT NULL DEFAULT 'team_reward'",
+			'affiliate_url' => "ADD COLUMN `affiliate_url` TEXT NULL",
+		], array_flip($columns));
+		if ($changes) {
+			// Two admin requests can try the migration at the same time.
+			$previous_suppression = $wpdb->suppress_errors();
+			$wpdb->query("ALTER TABLE {$table} " . implode(', ', $changes));
+			$wpdb->suppress_errors($previous_suppression);
+			$columns = $wpdb->get_col("SHOW COLUMNS FROM {$table}");
+		}
+		if (array_diff(['mode', 'affiliate_url'], $columns)) {
+			return false;
+		}
+		update_option('oms_coupon_modes_schema', '1');
+		return true;
 	}
 
 	/**
